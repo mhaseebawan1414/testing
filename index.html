@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>InfraHealth · unified infrastructure</title>
+    <!-- tailwind + lucide + aos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <!-- Calendly widget -->
+    <link href="https://assets.calendly.com/assets/external/widget.css" rel="stylesheet">
+    <script src="https://assets.calendly.com/assets/external/widget.js" type="text/javascript" async></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        :root { --brand-lime: #a3e635; --brand-lime-dark: #84cc16; --obsidian: #121212; --soft-bg: #f8fafc; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--soft-bg);
+            color: var(--obsidian);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            letter-spacing: -0.02em;
+        }
+
+        /* ===== PROFESSIONAL NAVBAR ===== */
+        .navbar {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 80px;
+            padding: 8px 16px;
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.02);
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            border: 1px solid rgba(255,255,255,0.5);
+            width: fit-content;
+            max-width: 95%;
+        }
+        .navbar-logo { display: flex; align-items: center; padding-left: 8px; }
+        .navbar-logo .logo-fallback { font-weight: 800; font-size: 1.2rem; color: #1e293b; white-space: nowrap; }
+        .navbar-logo .logo-fallback span { color: var(--brand-lime); }
+        .navbar-nav { display: flex; align-items: center; gap: 4px; background: #f1f4f9; padding: 4px; border-radius: 60px; flex-wrap: wrap; }
+        .nav-link { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; padding: 8px 24px; border-radius: 40px; color: #475569; transition: all 0.2s ease; text-decoration: none; white-space: nowrap; }
+        .nav-link:hover { background: rgba(255,255,255,0.7); color: #0f172a; }
+        .nav-link.active { background: var(--obsidian); color: white; box-shadow: 0 4px 10px -2px rgba(0,0,0,0.2); }
+        .dropdown-platform { position: relative; }
+        .dropdown-menu { position: absolute; top: calc(100% + 12px); left: 0; background: white; border-radius: 32px; padding: 12px 8px; width: 240px; box-shadow: 0 30px 50px -20px rgba(0,0,0,0.3); opacity: 0; visibility: hidden; transform: translateY(-8px); transition: all 0.25s ease; border: 1px solid #ecf2f9; z-index: 1001; }
+        .dropdown-platform:hover .dropdown-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+        .dropdown-item { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 24px; font-weight: 600; font-size: 14px; color: #1e293b; transition: 0.15s; cursor: pointer; text-decoration: none; }
+        .dropdown-item i { width: 20px; height: 20px; color: var(--brand-lime); }
+        .dropdown-item:hover { background: #f1f6fc; }
+        @media (max-width: 640px) { .navbar { flex-wrap: wrap; justify-content: center; gap: 8px; } .navbar-logo { width: 100%; justify-content: center; } .navbar-nav { width: 100%; justify-content: center; } .dropdown-menu { left: -20px; } }
+
+        /* diagram */
+        .eco-container { position: relative; width: 100%; max-width: 1100px; margin: 40px auto; aspect-ratio: 11/7; display: flex; align-items: center; justify-content: center; }
+        .diagram-inner { position: absolute; inset: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+        .connection-lines { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+        .dotted-ring { stroke: #d4e0ec; stroke-width: 2; stroke-dasharray: 8 8; fill: none; }
+        .hub-logo { width: 18%; aspect-ratio: 1/1; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; z-index: 20; border: 1px solid #f0f5fa; box-shadow: 0 30px 50px -25px rgba(0,0,0,0.2); overflow: hidden; padding: 10px; }
+        .hub-logo img { width: 100%; height: 100%; object-fit: contain; }
+        .node-box { position: absolute; width: 16%; aspect-ratio: 1/1; background: white; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 15; cursor: pointer; transition: border-color 0.25s; border: 2px solid #ffffff; box-shadow: 0 20px 35px -10px rgba(0,0,0,0.12); font-size: clamp(10px, 1.8vw, 16px); text-align: center; padding: 0 2%; }
+        .node-box i { width: 28%; height: auto; }
+        .node-box:hover { border-color: var(--brand-lime); }
+        .n-payers { top: 8%; left: 50%; transform: translateX(-50%); }
+        .n-patient { bottom: 10%; left: 15%; }
+        .n-providers { bottom: 10%; right: 15%; }
+        .sub-tooltip { position: absolute; left: 50%; transform: translateX(-50%); background: white; border-radius: 60px; padding: 0.8rem 1.2rem; display: flex; gap: 1rem; box-shadow: 0 25px 45px -12px rgba(0,0,0,0.25); border: 1px solid #ecf2f9; z-index: 100; white-space: nowrap; opacity: 0; pointer-events: none; transition: 0.2s; font-weight: 600; }
+        .n-payers .sub-tooltip { bottom: 110%; }
+        .n-payers:hover .sub-tooltip, .n-payers .sub-tooltip.show-sub { opacity: 1; pointer-events: auto; bottom: 120%; }
+        .n-patient .sub-tooltip, .n-providers .sub-tooltip { top: 110%; }
+        .n-patient:hover .sub-tooltip, .n-providers:hover .sub-tooltip,
+        .n-patient .sub-tooltip.show-sub, .n-providers .sub-tooltip.show-sub { opacity: 1; pointer-events: auto; top: 120%; }
+        .sub-item { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; background: #f8fafc; padding: 0.5rem 1rem; border-radius: 40px; transition: 0.15s; cursor: pointer; }
+        .sub-item:hover { background: var(--brand-lime); color: black; }
+
+        /* role cards */
+        .role-card { background: white; border-radius: 36px; padding: 32px 36px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 24px; margin-bottom: 24px; border: 1px solid #eef3f8; transition: all 0.25s ease; box-shadow: 0 6px 18px -6px rgba(0,0,0,0.04); cursor: pointer; }
+        .role-card:hover { border-color: var(--brand-lime); transform: scale(1.01); }
+        .role-card h4 { font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; margin: 8px 0 8px 0; }
+        .role-desc { font-size: 1rem; color: #64748b; max-width: 500px; }
+        .role-action { background: black; color: white; padding: 12px 28px; border-radius: 60px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; display: inline-flex; align-items: center; gap: 8px; transition: 0.2s; white-space: nowrap; }
+        .role-action:hover { background: var(--brand-lime); color: black; }
+
+        /* dark sections */
+        .dark-theme-section { background: #0b0c0e; color: #f0f3f8; border-radius: 70px; padding: 80px 24px; margin: 40px 16px; }
+        .pain-card, .outcome-card { background: rgba(255,255,255,0.05); backdrop-filter: blur(8px); border-radius: 2rem; padding: 2rem; border: 1px solid rgba(255,255,255,0.1); transition: 0.2s; }
+        .pain-card:hover, .outcome-card:hover { border-color: var(--brand-lime); }
+
+        /* ========== CLASSIC CHATBOT - Black headings, green keywords, proper formatting ========== */
+        #chat-window {
+            position: fixed; bottom: 100px; right: 28px; width: 450px; height: 620px;
+            background: #ffffff; border-radius: 32px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.3);
+            display: none; flex-direction: column; overflow: hidden; border: 1px solid #eef2f6;
+            z-index: 2000; font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        #chat-window.open { display: flex; }
+        .chat-header { background: #ffffff; padding: 20px 26px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eef2f6; }
+        .chat-header-title { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 1.2rem; color: #000000; }
+        .chat-header-title i { color: var(--brand-lime); width: 24px; height: 24px; }
+        .chat-header button { background: transparent; border: none; cursor: pointer; color: #94a3b8; transition: 0.2s; }
+        .chat-header button:hover { color: #000000; }
+        .chat-messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; background: #fafbfc; scroll-behavior: smooth; }
+        .message { max-width: 88%; padding: 14px 18px; border-radius: 22px; font-size: 0.9rem; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+        .msg-bot { background: #ffffff; border: 1px solid #eef2f6; align-self: flex-start; border-bottom-left-radius: 6px; color: #1e293b; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
+        .msg-bot strong, .msg-bot b { color: var(--brand-lime); font-weight: 700; }
+        .msg-bot h1, .msg-bot h2, .msg-bot h3, .msg-bot h4 { color: #000000; font-weight: 800; margin: 8px 0 4px 0; font-size: 1rem; }
+        .msg-user { background: var(--brand-lime); color: #000000; align-self: flex-end; border-bottom-right-radius: 6px; font-weight: 600; }
+        .chat-footer { padding: 16px 20px; border-top: 1px solid #eef2f6; background: #ffffff; }
+        .chat-input-row { display: flex; gap: 10px; background: #f8fafc; border-radius: 60px; padding: 5px 5px 5px 20px; transition: all 0.2s; border: 1px solid #eef2f6; }
+        .chat-input-row:focus-within { border-color: var(--brand-lime); background: #ffffff; }
+        .chat-input-row input { flex: 1; background: transparent; border: none; outline: none; font-size: 0.85rem; font-family: inherit; font-weight: 500; color: #1e293b; }
+        .chat-input-row input::placeholder { color: #94a3b8; }
+        .chat-input-row button { background: #000000; border: none; border-radius: 50px; padding: 10px 24px; color: var(--brand-lime); font-weight: 800; font-size: 0.75rem; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 6px; }
+        .chat-input-row button:hover { background: var(--brand-lime); color: #000000; transform: scale(0.98); }
+        .chat-toggle { position: fixed; bottom: 28px; right: 28px; background: #000000; width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 10px 24px rgba(0,0,0,0.25); border: 2px solid var(--brand-lime); transition: 0.2s; z-index: 2001; }
+        .chat-toggle:hover { transform: scale(1.05); background: var(--brand-lime); }
+        .chat-toggle:hover i { color: #000000; }
+        .chat-toggle i { color: var(--brand-lime); transition: 0.2s; width: 30px; height: 30px; }
+        .cursor-blink { display: inline-block; width: 6px; height: 14px; background: var(--brand-lime); margin-left: 3px; vertical-align: middle; animation: blink 1s step-end infinite; border-radius: 2px; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+        .msg-bot a { color: var(--brand-lime); text-decoration: underline; font-weight: 600; transition: 0.2s; }
+        .msg-bot a:hover { color: var(--brand-lime-dark); }
+        .action-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+        .action-btn { background: #f1f5f9; color: #1e293b; padding: 8px 16px; border-radius: 40px; font-size: 0.75rem; font-weight: 600; cursor: pointer; border: none; transition: 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+        .action-btn:hover { background: var(--brand-lime); color: #000000; transform: translateY(-1px); }
+        .calendly-btn { background: var(--brand-lime); color: #000000; padding: 8px 18px; border-radius: 40px; font-weight: 800; font-size: 0.8rem; margin-top: 10px; cursor: pointer; border: none; transition: 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+        .calendly-btn:hover { background: #c4ff5e; transform: scale(1.02); }
+        @media (max-width: 550px) { #chat-window { width: 360px; right: 16px; height: 560px; } }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <div class="navbar-logo"><span class="logo-fallback">Infra<span>Health</span></span></div>
+    <div class="navbar-nav">
+        <div class="dropdown-platform"><a href="#" class="nav-link active">Platform</a><div class="dropdown-menu"><a href="#" class="dropdown-item"><i data-lucide="hexagon"></i> Home</a><a href="PayingforServices.html" class="dropdown-item"><i data-lucide="building"></i> Paying for services</a><a href="DeliveringCare.html" class="dropdown-item"><i data-lucide="stethoscope"></i> Delivering care</a><a href="SupportingPatientService.html" class="dropdown-item"><i data-lucide="user"></i> Member experiences</a></div></div>
+        <a href="Contact.html" class="nav-link">Contact</a>
+    </div>
+</div>
+
+<header class="pt-48 pb-20 px-6 text-center">
+    <div class="max-w-5xl mx-auto" data-aos="fade-up"><h1 class="text-5xl md:text-8xl font-extrabold leading-[0.95] tracking-tighter mb-8">The platform that powers healthcare ecosystems <span class="text-slate-300">— under your brand</span></h1><p class="text-xl text-slate-500 max-w-2xl mx-auto font-medium">InfraHealth connects providers, payers, and patients through a unified platform that reduces administrative friction.</p></div>
+    <div class="eco-container" data-aos="zoom-in"><div class="diagram-inner"><svg class="connection-lines" viewBox="0 0 1100 700"><circle cx="550" cy="350" r="200" class="dotted-ring"/><circle cx="550" cy="350" r="280" class="dotted-ring" stroke-dasharray="6 10"/></svg><div class="hub-logo"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23a3e635'/%3E%3Ctext x='50' y='65' font-size='30' text-anchor='middle' fill='white'%3E⛋%3C/text%3E%3C/svg%3E"></div><div class="node-box n-payers" onclick="window.location.href='PayingforServices.html';"><i data-lucide="building"></i><span class="font-extrabold uppercase mt-1">PAYERS</span><div class="sub-tooltip"><div class="sub-item"><i data-lucide="file-text"></i> TPAs</div><div class="sub-item"><i data-lucide="shield"></i> Insurance</div><div class="sub-item"><i data-lucide="briefcase"></i> Corporate</div></div></div><div class="node-box n-patient" onclick="window.location.href='SupportingPatientService.html';"><i data-lucide="user"></i><span class="font-extrabold uppercase mt-1">PATIENT</span><div class="sub-tooltip"><div class="sub-item"><i data-lucide="users"></i> Employees</div><div class="sub-item"><i data-lucide="heart"></i> Dependents</div><div class="sub-item"><i data-lucide="user-plus"></i> Direct</div></div></div><div class="node-box n-providers" onclick="window.location.href='DeliveringCare.html';"><i data-lucide="stethoscope"></i><span class="font-extrabold uppercase mt-1">PROVIDERS</span><div class="sub-tooltip"><div class="sub-item"><i data-lucide="building-2"></i> Hospitals</div><div class="sub-item"><i data-lucide="microscope"></i> Clinics</div><div class="sub-item"><i data-lucide="flask-conical"></i> Labs/Pharmacy</div></div></div></div></div>
+</header>
+
+<section class="py-16 px-6 max-w-6xl mx-auto"><div class="max-w-5xl mx-auto"><h2 class="text-4xl md:text-6xl font-extrabold mb-12">I am responsible:</h2><div class="role-card" onclick="window.location.href='PayingforServices.html';"><div><h4>Paying & managing healthcare responsibility</h4><div class="role-desc">Claims, plans, risk-bearing entities — unified.</div></div><button class="role-action" onclick="event.stopPropagation(); window.location.href='PayingforServices.html';">EXPLORE →</button></div><div class="role-card" onclick="window.location.href='DeliveringCare.html';"><div><h4>Delivering care</h4><div class="role-desc">Intake, coordination, hospitals & clinics.</div></div><button class="role-action" onclick="event.stopPropagation(); window.location.href='DeliveringCare.html';">EXPLORE →</button></div><div class="role-card" onclick="window.location.href='SupportingPatientService.html';"><div><h4>Member experiences</h4><div class="role-desc">Portals, navigation, mobile-first journeys.</div></div><button class="role-action" onclick="event.stopPropagation(); window.location.href='SupportingPatientService.html';">EXPLORE →</button></div></div></section>
+
+<section class="dark-theme-section"><div class="max-w-7xl mx-auto"><h2 class="text-center text-5xl font-extrabold mb-6">Healthcare delays aren't clinical.<br>They're administrative.</h2><div class="grid md:grid-cols-3 gap-8 mt-16"><div class="pain-card"><i data-lucide="layers" class="w-8 h-8 text-lime-500 mb-4"></i><h3 class="text-xl font-bold mb-2">Fragmented systems</h3><p>Information lives in silos.</p></div><div class="pain-card"><i data-lucide="hand" class="w-8 h-8 text-lime-500 mb-4"></i><h3 class="text-xl font-bold mb-2">Manual handoffs</h3><p>Emails & calls create delays.</p></div><div class="pain-card"><i data-lucide="eye-off" class="w-8 h-8 text-lime-500 mb-4"></i><h3 class="text-xl font-bold mb-2">Unclear status</h3><p>No single source of truth.</p></div></div></div></section>
+<section class="dark-theme-section"><div class="max-w-7xl mx-auto"><h2 class="text-center text-5xl font-extrabold mb-16">What changes with a unified platform</h2><div class="grid md:grid-cols-3 gap-8"><div class="outcome-card"><i data-lucide="zap" class="w-8 h-8 text-lime-500 mb-4"></i><h3 class="text-xl font-bold mb-2">Faster decisions</h3><p>Approvals happen earlier.</p></div><div class="outcome-card"><i data-lucide="eye" class="w-8 h-8 text-lime-500 mb-4"></i><h3 class="text-xl font-bold mb-2">Clear visibility</h3><p>Shared status across all.</p></div><div class="outcome-card"><i data-lucide="trending-down" class="w-8 h-8 text-lime-500 mb-4"></i><h3 class="text-xl font-bold mb-2">Reduced overhead</h3><p>Less rework & follow-ups.</p></div></div></div></section>
+
+<footer class="py-24 text-center border-t border-slate-100 bg-white"><button class="bg-black text-white px-12 py-5 rounded-full font-extrabold text-lg hover:bg-lime-500 transition" onclick="window.location.href='Contact.html';">Contact</button><p class="mt-20 text-[9px] text-slate-300 font-extrabold tracking-[1.5em]">InfraHealth © 2026</p></footer>
+
+<!-- CLASSIC CHATBOT - Black headings, green keywords, proper formatting -->
+<div id="chat-window">
+    <div class="chat-header">
+        <div class="chat-header-title"><i data-lucide="bot"></i><span>Infra<span style="color:#a3e635;">Agent</span></span></div>
+        <button onclick="toggleChat(false)"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+        <div class="message msg-bot"><strong>✨ Meet InfraAgent</strong><br><br>I'm your intelligent assistant for <strong>healthcare administration</strong> and the <strong>InfraHealth platform</strong>. Ask me about payers, prior authorization, claims, providers, patient experiences, or how we reduce administrative friction.</div>
+    </div>
+    <div class="chat-footer">
+        <div class="chat-input-row">
+            <input type="text" id="chatInput" placeholder="e.g., How does prior authorization work? or Who are you?">
+            <button id="sendBtn">Send →</button>
+        </div>
+    </div>
+</div>
+<div class="chat-toggle" onclick="toggleChat(true)"><i data-lucide="message-circle"></i></div>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    lucide.createIcons();
+    AOS.init({ duration: 800, once: true });
+    
+    const chatMessages = document.getElementById('chatMessages');
+    const chatInput = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('sendBtn');
+    let isStreaming = false;
+    
+    const CALENDLY_URL = "https://calendly.com/mhaseebawan1414/new-meeting";
+    const PAGE_URLS = {
+        payer: "http://infrahealth.com.s3-website-us-east-1.amazonaws.com/PayingforServices.html",
+        provider: "http://infrahealth.com.s3-website-us-east-1.amazonaws.com/DeliveringCare.html",
+        patient: "http://infrahealth.com.s3-website-us-east-1.amazonaws.com/SupportingPatientService.html"
+    };
+    
+    // Format response with proper structure: headings, bullet points, green keywords
+    function formatClassicResponse(text, userQuery) {
+        let formatted = text;
+        // Ensure headings are clear
+        formatted = formatted.replace(/^## (.*?)$/gm, '<h4>$1</h4>');
+        formatted = formatted.replace(/^### (.*?)$/gm, '<strong>$1</strong>');
+        // Bold keywords (already from Cohere)
+        formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        // Bullet points
+        formatted = formatted.replace(/^[\•\-]\s+(.*?)$/gm, '• $1');
+        formatted = formatted.replace(/\n•/g, '<br>•');
+        formatted = formatted.replace(/\n/g, '<br>');
+        
+        const lowerQuery = userQuery.toLowerCase();
+        let actionButtons = '';
+        
+        // Smart contextual action buttons
+        if (lowerQuery.includes('payer') || lowerQuery.includes('insurance') || lowerQuery.includes('claim')) {
+            actionButtons += `<a href="${PAGE_URLS.payer}" target="_blank" class="action-btn" style="display:inline-flex; align-items:center; gap:6px;"><i data-lucide="building" style="width:14px;height:14px;"></i> Paying for Services →</a>`;
+        }
+        if (lowerQuery.includes('provider') || lowerQuery.includes('hospital') || lowerQuery.includes('clinic')) {
+            actionButtons += `<a href="${PAGE_URLS.provider}" target="_blank" class="action-btn" style="display:inline-flex; align-items:center; gap:6px;"><i data-lucide="stethoscope" style="width:14px;height:14px;"></i> Delivering Care →</a>`;
+        }
+        if (lowerQuery.includes('patient') || lowerQuery.includes('member')) {
+            actionButtons += `<a href="${PAGE_URLS.patient}" target="_blank" class="action-btn" style="display:inline-flex; align-items:center; gap:6px;"><i data-lucide="user" style="width:14px;height:14px;"></i> Member Experiences →</a>`;
+        }
+        if (lowerQuery.includes('demo') || lowerQuery.includes('meeting') || lowerQuery.includes('call') || lowerQuery.includes('book') || lowerQuery.includes('schedule')) {
+            actionButtons += `<a href="${CALENDLY_URL}" target="_blank" class="calendly-btn" style="display:inline-flex; align-items:center; gap:6px;"><i data-lucide="calendar" style="width:16px;height:16px;"></i> 📅 Schedule a meeting</a>`;
+        }
+        
+        if (actionButtons) {
+            formatted += `<br><div class="action-buttons" style="margin-top:12px;">${actionButtons}</div>`;
+        }
+        
+        return formatted;
+    }
+    
+    async function streamTextToDiv(div, fullText, userQuery = "") {
+        div.innerHTML = '';
+        let i = 0;
+        const speed = 3;
+        while (i < fullText.length) {
+            if (!div.parentElement) break;
+            const chunk = fullText.slice(i, i + 10);
+            div.innerHTML += chunk;
+            i += chunk.length;
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            await new Promise(r => setTimeout(r, speed));
+        }
+        const finalHtml = formatClassicResponse(div.innerHTML, userQuery);
+        div.innerHTML = finalHtml;
+        lucide.createIcons({ root: div });
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+    
+    async function askCohereStream(userMessage) {
+        const lower = userMessage.toLowerCase();
+        if (lower.includes("who are you") || lower.includes("what are you") || lower === "who are you?" || lower === "what are you?") {
+            return "## Who is InfraAgent?\n\nI'm **InfraAgent**, the AI assistant for **InfraHealth**. I specialize in US healthcare coordination, helping you understand how **payers, providers, and patients** connect through a unified platform.\n\n**What I can help with:**\n- **Prior authorization** workflows\n- **Claims** automation and processing\n- **Eligibility** verification\n- **Provider** payment acceleration\n- **Member** engagement portals\n\nAsk me anything about healthcare administration! 💚";
+        }
+        
+        const isRelevant = (msg) => {
+            const keywords = ["payer","provider","patient","claim","prior auth","pre-auth","eligibility","coverage","healthcare","hospital","clinic","infrahealth","admin","friction","coordination","workflow","approval","reimbursement","tpa","medicare","medicaid","portal","care team","authorization","denial","coding","demo","meeting","schedule"];
+            return keywords.some(k => msg.includes(k)) || msg.includes("how") || msg.includes("what") || msg.includes("explain");
+        };
+        if (!isRelevant(lower)) {
+            return "⚠️ I specialize in **US healthcare administration** and InfraHealth’s coordination ecosystem.\n\n**Please ask me about:**\n- **Payers** and claims processing\n- **Prior authorization** workflows\n- **Provider** payment acceleration\n- **Patient** engagement tools\n- **InfraHealth** platform capabilities";
+        }
+        
+        const context = `You are InfraAgent, a professional healthcare admin assistant. Follow these formatting rules:
+- Use ## for main headings (black color via CSS)
+- Use **bold** ONLY for key terms (prior authorization, claims, payers, providers, InfraHealth)
+- Use bullet points with - for lists
+- Keep answers valuable, practical, and concise (2-4 bullets max)
+- Be helpful and solution-oriented
+- If relevant, mention how InfraHealth solves the problem
+- Current question: ${userMessage}`;
+        
+        try {
+            const response = await fetch('https://api.cohere.ai/v2/chat', {
+                method: 'POST',
+                headers: { 'Authorization': 'Bearer xM80qYo5KPC5oiTPdE5iZfq0XX61pnbHegs3rS9I', 'Content-Type': 'application/json' },
+                body: JSON.stringify({ model: 'command-a-03-2025', messages: [{ role: "system", content: context }, { role: "user", content: userMessage }], temperature: 0.3 })
+            });
+            const data = await response.json();
+            let reply = data.message?.content?.[0]?.text || "I can help break down healthcare workflows. Try asking about **prior authorization** or how InfraHealth connects **payers and providers**.";
+            return reply;
+        } catch (err) {
+            console.error(err);
+            return "🔌 Quick AI is temporarily unavailable. But you can explore the role cards above for instant insights on InfraHealth’s solutions!";
+        }
+    }
+    
+    async function sendMessageStream() {
+        if (isStreaming) return;
+        const text = chatInput.value.trim();
+        if (!text) return;
+        const userDiv = document.createElement('div');
+        userDiv.className = 'message msg-user';
+        userDiv.innerText = text;
+        chatMessages.appendChild(userDiv);
+        chatInput.value = '';
+        const botDiv = document.createElement('div');
+        botDiv.className = 'message msg-bot';
+        botDiv.innerHTML = '<span>💚 Thinking</span><span class="cursor-blink"></span>';
+        chatMessages.appendChild(botDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+        isStreaming = true;
+        
+        try {
+            const fullResponse = await askCohereStream(text);
+            botDiv.innerHTML = '';
+            await streamTextToDiv(botDiv, fullResponse, text);
+        } catch (err) {
+            botDiv.innerHTML = '⚠️ Could not generate response. Please try again or explore the platform pages above.';
+        } finally {
+            isStreaming = false;
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+    }
+    
+    window.toggleChat = (open) => {
+        const win = document.getElementById('chat-window');
+        if (open) win.classList.add('open');
+        else win.classList.remove('open');
+    };
+    sendBtn.addEventListener('click', sendMessageStream);
+    chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessageStream(); });
+    
+    function openPop(key) { alert(`📌 More about ${key}: Fully integrated into InfraHealth’s platform.`); }
+    window.openPop = openPop;
+    document.querySelectorAll('.node-box').forEach(box => {
+        box.addEventListener('click', function(e) { if (e.target.closest('.sub-item')) return; const nodeId = this.id?.replace('-node','') || ''; document.querySelectorAll('.sub-tooltip').forEach(t => t.classList.remove('show-sub')); const targetSub = document.getElementById('sub-'+nodeId); if(targetSub) targetSub.classList.add('show-sub'); });
+    });
+    document.addEventListener('click', function(e) { if (!e.target.closest('.node-box')) document.querySelectorAll('.sub-tooltip').forEach(t => t.classList.remove('show-sub')); });
+</script>
+</body>
+</html>

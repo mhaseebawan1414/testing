@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>InfraHealth · supporting member experience</title>
+    <!-- tailwind + lucide + aos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        :root { --brand-lime: #a3e635; --obsidian: #121212; --soft-bg: #f8fafc; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--soft-bg);
+            color: var(--obsidian);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            letter-spacing: -0.02em;
+        }
+
+        /* navbar with dropdown */
+        .navbar {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 80px;
+            padding: 8px 16px;
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.02);
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            border: 1px solid rgba(255,255,255,0.5);
+            width: fit-content;
+            max-width: 95%;
+        }
+        .navbar-logo {
+            display: flex;
+            align-items: center;
+            padding-left: 8px;
+            flex-shrink: 0;
+        }
+        .navbar-logo img {
+            height: 32px;
+            width: auto;
+            object-fit: contain;
+        }
+        .navbar-logo .logo-fallback {
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: #1e293b;
+            letter-spacing: -0.02em;
+            white-space: nowrap;
+        }
+        .navbar-logo .logo-fallback span { color: var(--brand-lime); }
+        .navbar-nav {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: #f1f4f9;
+            padding: 4px;
+            border-radius: 60px;
+            flex-wrap: wrap;
+        }
+        .nav-link {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            padding: 8px 24px;
+            border-radius: 40px;
+            color: #475569;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .nav-link:hover {
+            background: rgba(255,255,255,0.7);
+            color: #0f172a;
+        }
+        .nav-link.active {
+            background: var(--obsidian);
+            color: white;
+            box-shadow: 0 4px 10px -2px rgba(0,0,0,0.2);
+        }
+        /* ---- DROPDOWN (wireframes) – consistent with all pages ---- */
+        .dropdown-platform {
+            position: relative;
+        }
+        .dropdown-menu {
+            position: absolute;
+            top: calc(100% + 12px);
+            left: 0;
+            background: white;
+            border-radius: 32px;
+            padding: 12px 8px;
+            width: 240px;
+            box-shadow: 0 30px 50px -20px rgba(0,0,0,0.3), 0 0 0 1px rgba(0,0,0,0.02);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-8px);
+            transition: all 0.25s ease;
+            border: 1px solid #ecf2f9;
+            z-index: 1001;
+        }
+        .dropdown-platform:hover .dropdown-menu,
+        .dropdown-platform .dropdown-menu.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            border-radius: 24px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #1e293b;
+            transition: 0.15s;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .dropdown-item i { width: 20px; height: 20px; color: var(--brand-lime); }
+        .dropdown-item:hover {
+            background: #f1f6fc;
+        }
+        .dropdown-item.active-page {
+            background: #f1f6fc;
+            color: black;
+            font-weight: 700;
+        }
+        .dropdown-item span { margin-left: auto; font-size: 11px; color: #94a3b8; }
+
+        /* diagram */
+        .eco-container {
+            position: relative;
+            width: 100%;
+            max-width: 1100px;
+            margin: 40px auto;
+            aspect-ratio: 11/7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .diagram-inner {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .connection-lines {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+        .dotted-ring {
+            stroke: #d4e0ec;
+            stroke-width: 2;
+            stroke-dasharray: 8 8;
+            fill: none;
+        }
+
+        /* hub – removed, patient now at center */
+        .hub-logo {
+            display: none;
+        }
+
+        .node-box {
+            position: absolute;
+            width: 16%;
+            aspect-ratio: 1/1;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 15;
+            cursor: pointer;
+            transition: border-color 0.25s;
+            border: 2px solid #ffffff;
+            box-shadow: 0 20px 35px -10px rgba(0,0,0,0.12);
+            font-size: clamp(10px, 1.8vw, 16px);
+            text-align: center;
+            padding: 0 2%;
+            will-change: border-color;
+        }
+        .node-box i { width: 28%; height: auto; }
+        .node-box:hover { border-color: var(--brand-lime); }
+
+        /* patient at exact center */
+        .n-patient-center {
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 18%;
+            z-index: 25;
+            border-width: 3px;
+            border-color: #ffffff;
+        }
+        /* payers bottom left, provider bottom right */
+        .n-payers { bottom: 10%; left: 15%; }
+        .n-provider { bottom: 10%; right: 15%; }
+
+        /* sub‑tooltip */
+        .sub-tooltip {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            border-radius: 60px;
+            padding: 0.8rem 1.2rem;
+            display: flex;
+            gap: 1rem;
+            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.25);
+            border: 1px solid #ecf2f9;
+            z-index: 100;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.2s;
+            font-weight: 600;
+            font-size: clamp(10px, 1.6vw, 14px);
+        }
+        .n-patient-center .sub-tooltip {
+            bottom: 110%;
+            top: auto;
+        }
+        .n-patient-center:hover .sub-tooltip,
+        .n-patient-center .sub-tooltip.show-sub {
+            opacity: 1;
+            pointer-events: auto;
+            bottom: 120%;
+        }
+        .n-payers .sub-tooltip, .n-provider .sub-tooltip {
+            top: 110%;
+            bottom: auto;
+        }
+        .n-payers:hover .sub-tooltip, .n-provider:hover .sub-tooltip,
+        .n-payers .sub-tooltip.show-sub, .n-provider .sub-tooltip.show-sub {
+            opacity: 1;
+            pointer-events: auto;
+            top: 120%;
+        }
+
+        .sub-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.3rem;
+            background: #f8fafc;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            transition: 0.15s;
+            cursor: pointer;
+        }
+        .sub-item:hover { background: var(--brand-lime); color: black; }
+        .sub-item i { width: 18px; height: 18px; }
+
+        /* ===== REFINED "I AM RESPONSIBLE" CARDS ===== (two cards, modern attractive) */
+        .responsibility-cards {
+            max-width: 1000px;
+            margin: 0 auto;
+            scroll-margin-top: 120px;
+        }
+        .role-card {
+            background: white;
+            border-radius: 36px;
+            padding: 32px 36px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin-bottom: 24px;
+            border: 1px solid #eef3f8;
+            transition: all 0.25s ease;
+            box-shadow: 0 6px 18px -6px rgba(0,0,0,0.04);
+            cursor: pointer;
+        }
+        .role-card:hover {
+            border-color: var(--brand-lime);
+            box-shadow: 0 18px 28px -12px rgba(163, 230, 53, 0.2);
+            transform: scale(1.01);
+        }
+        .role-card.active {
+            border: 2px solid var(--brand-lime);
+            background: #fcfef8;
+        }
+        .role-badge {
+            background: #edf2f7;
+            border-radius: 60px;
+            padding: 6px 14px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            color: #334155;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+        .role-card h4 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+            margin: 8px 0 8px 0;
+        }
+        .role-desc {
+            font-size: 1.1rem;
+            color: #64748b;
+            max-width: 500px;
+        }
+        .role-action {
+            background: black;
+            color: white;
+            padding: 14px 32px;
+            border-radius: 60px;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border: none;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+        .role-action:hover {
+            background: var(--brand-lime);
+            color: black;
+        }
+
+        /* pain / outcome blocks */
+        .pain-card, .outcome-card {
+            background: white;
+            border-radius: 32px;
+            padding: 28px;
+            border: 1px solid #eef2f6;
+            font-weight: 500;
+            line-height: 1.5;
+            transition: 0.2s;
+        }
+        .pain-card:hover, .outcome-card:hover {
+            border-color: var(--brand-lime);
+        }
+        .pain-card i, .outcome-card i {
+            margin-bottom: 16px;
+            color: var(--brand-lime);
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+        .dark-theme-section {
+            background: #0b0c0e;
+            color: #f0f3f8;
+            border-radius: 70px;
+            padding: 100px 24px;
+            margin: 40px 16px;
+            box-shadow: 0 30px 50px -20px rgba(0,0,0,0.5);
+        }
+        .dark-theme-section .section-title { color: white; }
+        .dark-theme-section .pain-card,
+        .dark-theme-section .outcome-card {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #e5e9f0;
+        }
+        .dark-theme-section .pain-card h3,
+        .dark-theme-section .outcome-card h3 { color: white; }
+        .dark-theme-section .pain-card p,
+        .dark-theme-section .outcome-card p { color: #a0a8b8; }
+
+        .cta-primary {
+            background: var(--obsidian);
+            color: white;
+            padding: 14px 36px;
+            border-radius: 60px;
+            font-weight: 800;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .cta-primary:hover {
+            background: var(--brand-lime);
+            color: black;
+        }
+        .cta-secondary {
+            border: 1px solid #1e293b;
+            color: #1e293b;
+            padding: 14px 36px;
+            border-radius: 60px;
+            font-weight: 800;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .cta-secondary:hover {
+            border-color: var(--brand-lime);
+            background: rgba(255,255,255,0.8);
+        }
+        .trust-badge {
+            background: #f1f5f9;
+            border-radius: 100px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+        }
+
+        /* Mobile styles */
+        @media (max-width: 640px) {
+            .navbar {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 8px;
+                padding: 8px 12px;
+            }
+            .navbar-logo {
+                width: 100%;
+                justify-content: center;
+                padding-left: 0;
+                margin-bottom: 4px;
+            }
+            .navbar-logo img {
+                height: 28px;
+            }
+            .navbar-nav {
+                width: 100%;
+                justify-content: center;
+            }
+            .nav-link {
+                padding: 6px 16px;
+                font-size: 12px;
+            }
+            .dropdown-menu { left: -40px; width: 220px; }
+            .section-title { font-size: 2rem; }
+            .n-patient-center { width: 22%; }
+            .role-card { flex-direction: column; align-items: flex-start; }
+            .role-card h4 { font-size: 1.8rem; }
+            .role-action { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== NAVBAR WITH DROPDOWN (wireframes) ===== -->
+<div class="navbar">
+    <div class="navbar-logo">
+        <img src="images/logo.png" alt="InfraHealth" onerror="this.style.display='none'; this.parentElement.innerHTML+='<span class=\'logo-fallback\'>Infra<span>Health</span></span>';">
+        <span class="logo-fallback" style="display: none;">Infra<span>Health</span></span>
+    </div>
+    <div class="navbar-nav">
+        <!-- Platform dropdown (active state remains on "Platform") -->
+        <div class="dropdown-platform">
+            <a href="#platform" class="nav-link active" id="platformLink">Platform</a>
+            <div class="dropdown-menu" id="platformDropdown">
+                <!-- Home (index) wireframe -->
+                <a href="#" class="dropdown-item" onclick="window.location='index.html'; return false;">
+                    <i data-lucide="hexagon"></i> Home 
+                </a>
+                <a href="PayingforServices.html" class="dropdown-item">
+                    <i data-lucide="building"></i> Paying for services
+                </a>
+                <a href="DeliveringCare.html" class="dropdown-item">
+                    <i data-lucide="stethoscope"></i> Delivering care
+                </a>
+                <a href="SupportingPatientService.html" class="dropdown-item active-page">
+                    <i data-lucide="user"></i> Member experiences <span>current</span>
+                </a>
+            </div>
+        </div>
+        <a href="contact.html" class="nav-link">Contact</a>
+    </div>
+</div>
+
+<!-- SECTION 1 — Persona Hero (Human-Centered Framing) – refined -->
+<header id="platform" class="pt-48 pb-20 px-6 text-center">
+    <div class="max-w-5xl mx-auto" data-aos="fade-up">
+        <h1 class="text-5xl md:text-7xl font-extrabold leading-[0.95] tracking-tighter mb-8">
+            Patients don’t experience systems.<br>They experience <span class="text-[#a3e635]">delays, confusion, and silence.</span>
+        </h1>
+        <p class="text-xl text-slate-500 max-w-3xl mx-auto font-medium">
+            InfraHealth helps organizations support patients and members by coordinating access, verification, and payment—so people know what’s happening, and what comes next.
+        </p>
+        <div class="flex gap-4 justify-center mt-10">
+            <button class="cta-primary" onclick="window.location.href='contact.html';"><i data-lucide="eye"></i> See how this works</button>
+            <button class="cta-secondary" onclick="document.getElementById('responsibility-section').scrollIntoView({behavior: 'smooth'});"><i data-lucide="refresh-cw"></i> Explore another role</button>
+        </div>
+    </div>
+
+    <!-- SECTION 2 — Ecosystem (PATIENT at center, payers & provider bottom) -->
+    <div class="eco-container" data-aos="zoom-in">
+        <div class="diagram-inner">
+            <svg class="connection-lines" viewBox="0 0 1100 700" preserveAspectRatio="xMidYMid meet">
+                <circle cx="550" cy="350" r="200" class="dotted-ring" />
+                <circle cx="550" cy="350" r="280" class="dotted-ring" stroke-dasharray="6 10" />
+            </svg>
+
+            <!-- PATIENT (center) - redirects to itself (supporting member experience) -->
+            <div class="node-box n-patient-center" id="patient-node" onclick="window.location.href='SupportingPatientService.html';">
+                <i data-lucide="user" class="text-lime-500"></i>
+                <span class="font-extrabold uppercase mt-1">PATIENT</span>
+                <div class="sub-tooltip" id="sub-patient" onclick="event.stopPropagation();">
+                    <div class="sub-item" onclick="event.stopPropagation(); window.location.href='SupportingPatientService.html';"><i data-lucide="users"></i> Individuals</div>
+                    <div class="sub-item" onclick="event.stopPropagation(); window.location.href='SupportingPatientService.html';"><i data-lucide="heart"></i> Families</div>
+                    <div class="sub-item" onclick="event.stopPropagation(); window.location.href='SupportingPatientService.html';"><i data-lucide="user-plus"></i> Beneficiaries</div>
+                </div>
+            </div>
+
+            <!-- PAYERS (bottom left) - redirects to paying & managing -->
+            <div class="node-box n-payers" id="payers-node" onclick="window.location.href='PayingforServices.html';">
+                <i data-lucide="building-2" class="text-slate-500"></i>
+                <span class="font-extrabold uppercase mt-1">PAYERS</span>
+                <div class="sub-tooltip" id="sub-payers" onclick="event.stopPropagation();">
+                    <div class="sub-item" onclick="event.stopPropagation(); window.location.href='PayingforServices.html';"><i data-lucide="file-text"></i> Health plans</div>
+                    <div class="sub-item" onclick="event.stopPropagation(); window.location.href='PayingforServices.html';"><i data-lucide="shield"></i> Administrators</div>
+                    <div class="sub-item" onclick="event.stopPropagation(); window.location.href='PayingforServices.html';"><i data-lucide="briefcase"></i> Employers</div>
+                </div>
+            </div>
+
+            <!-- PROVIDER (bottom right) - redirects to delivering care -->
+            <div class="node-box n-provider" id="provider-node" onclick="window.location.href='DeliveringCare.html';">
+                <i data-lucide="stethoscope" class="text-slate-500"></i>
+                <span class="font-extrabold uppercase mt-1">PROVIDER</span>
+                <div class="sub-tooltip" id="sub-provider" onclick="event.stopPropagation();">
+                    <div class="sub-item" onclick="event.stopPropagation(); window.location.href='DeliveringCare.html';"><i data-lucide="building-2"></i> Hospitals</div>
+                    <div class="sub-item" onclick="event.stopPropagation(); window.location.href='DeliveringCare.html';"><i data-lucide="microscope"></i> Clinics</div>
+                    <div class="sub-item" onclick="event.stopPropagation(); window.location.href='DeliveringCare.html';"><i data-lucide="flask-conical"></i> Labs/Pharmacy</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- ===== I AM RESPONSIBLE – two refined cards (paying & managing + delivering care) ===== -->
+<section id="responsibility-section" class="py-16 px-6 max-w-6xl mx-auto">
+    <div class="responsibility-cards">
+        <h2 class="text-4xl md:text-6xl font-extrabold mb-12 tracking-tight text-center md:text-left" data-aos="fade-right">I am responsible:</h2>
+        
+        <!-- Card 1: Paying & Managing (refined) -->
+        <div class="role-card" onclick="window.location.href='PayingforServices.html';" data-aos="fade-up" data-aos-delay="50">
+            <div>
+                <span class="role-badge">01 // financial orchestration</span>
+                <h4>Paying & managing<br>healthcare responsibility</h4>
+                <div class="role-desc">Claims, plans, risk-bearing entities — unified.</div>
+            </div>
+            <div>
+                <button class="role-action" onclick="event.stopPropagation(); window.location.href='PayingforServices.html';">EXPLORE →</button>
+            </div>
+        </div>
+
+        <!-- Card 2: Delivering Care (refined) -->
+        <div class="role-card" onclick="window.location.href='DeliveringCare.html';" data-aos="fade-up" data-aos-delay="80">
+            <div>
+                <span class="role-badge">02 // clinical workflows</span>
+                <h4>Delivering care</h4>
+                <div class="role-desc">Intake, coordination, hospitals & clinics.</div>
+            </div>
+            <div>
+                <button class="role-action" onclick="event.stopPropagation(); window.location.href='DeliveringCare.html';">EXPLORE →</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SECTION 3 — Operational Pain (Experience Reality) -->
+<section class="dark-theme-section">
+    <div class="max-w-7xl mx-auto">
+        <h2 class="section-title text-center text-5xl md:text-6xl font-extrabold tracking-tight mb-6" data-aos="fade-up">Where patient and member experiences break down</h2>
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mt-16" data-aos="fade-up" data-aos-delay="100">
+            <div class="pain-card">
+                <i data-lucide="file-question" class="w-8 h-8"></i>
+                <p>Unclear eligibility and coverage at the point of need</p>
+            </div>
+            <div class="pain-card">
+                <i data-lucide="clock" class="w-8 h-8"></i>
+                <p>Delays with no explanation or visibility</p>
+            </div>
+            <div class="pain-card">
+                <i data-lucide="dollar-sign" class="w-8 h-8"></i>
+                <p>Surprise costs discovered after care is delivered</p>
+            </div>
+            <div class="pain-card">
+                <i data-lucide="message-square" class="w-8 h-8"></i>
+                <p>Patients acting as messengers between organizations</p>
+            </div>
+        </div>
+        <p class="text-center text-slate-400 max-w-2xl mx-auto mt-12 text-lg font-medium" data-aos="fade-up">People are forced to navigate complexity they don’t control.</p>
+    </div>
+</section>
+
+<!-- SECTION 4 — What Changes (Clarity, Not Convenience) -->
+<section class="dark-theme-section">
+    <div class="max-w-7xl mx-auto">
+        <h2 class="section-title text-center text-5xl md:text-6xl font-extrabold tracking-tight mb-16" data-aos="fade-up">What changes when systems coordinate</h2>
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6" data-aos="fade-up" data-aos-delay="100">
+            <div class="outcome-card">
+                <i data-lucide="check-circle" class="w-8 h-8 text-lime-500"></i>
+                <p>Clear expectations before care begins</p>
+            </div>
+            <div class="outcome-card">
+                <i data-lucide="zap" class="w-8 h-8 text-lime-500"></i>
+                <p>Fewer delays caused by administrative uncertainty</p>
+            </div>
+            <div class="outcome-card">
+                <i data-lucide="message-circle" class="w-8 h-8 text-lime-500"></i>
+                <p>Better communication across organizations</p>
+            </div>
+            <div class="outcome-card">
+                <i data-lucide="trending-up" class="w-8 h-8 text-lime-500"></i>
+                <p>Less confusion about cost, coverage, and next steps</p>
+            </div>
+        </div>
+        <p class="text-center text-slate-400 max-w-2xl mx-auto mt-12 text-lg" data-aos="fade-up">Clarity reduces anxiety—even when answers are complex.</p>
+    </div>
+</section>
+
+<!-- SECTION 5 — Where InfraHealth Starts (light) -->
+<section class="py-24 px-6 max-w-3xl mx-auto text-center">
+    <h2 class="section-title text-4xl md:text-5xl font-extrabold tracking-tight mb-8" data-aos="fade-up">Starting with the most friction-heavy administrative workflows</h2>
+    <p class="text-xl text-slate-500 leading-relaxed" data-aos="fade-up" data-aos-delay="50">When access, verification, and payment are unclear, patients and members are left in the dark. InfraHealth simplifies these workflows so support teams can focus on people—not process.</p>
+</section>
+
+<!-- FOOTER -->
+<footer class="py-24 text-center border-t border-slate-100 bg-white">
+    <button class="bg-black text-white px-12 py-5 rounded-full font-extrabold text-lg hover:bg-lime-500 transition" onclick="window.location.href='contact.html';">Contact</button>
+    <p class="mt-20 text-[9px] text-slate-300 font-extrabold uppercase tracking-[1.5em]">InfraHealth © 2026</p>
+</footer>
+
+<!-- popup overlay (kept for consistency) -->
+<div class="fixed inset-0 bg-black/60 backdrop-blur-lg z-[1999] hidden" id="overlay" onclick="closePop()"></div>
+<div class="pop-mega" id="eco-pop">
+    <button onclick="closePop()" class="absolute top-8 right-8 text-slate-300 hover:text-black"><i data-lucide="x"></i></button>
+    <div id="pop-content"></div>
+</div>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    lucide.createIcons();
+    AOS.init({ duration: 1000, once: true });
+
+    function closePop() {
+        document.getElementById('overlay').classList.add('hidden');
+        document.getElementById('eco-pop').classList.add('hidden');
+    }
+
+    // sub‑tooltip toggle on click
+    document.querySelectorAll('.node-box').forEach(box => {
+        box.addEventListener('click', function(e) {
+            if (e.target.closest('.sub-item')) return;
+            document.querySelectorAll('.sub-tooltip').forEach(t => t.classList.remove('show-sub'));
+            const subId = this.id.replace('-node', '');
+            const targetSub = document.getElementById('sub-'+subId);
+            if (targetSub) targetSub.classList.add('show-sub');
+        });
+    });
+
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.node-box')) {
+            document.querySelectorAll('.sub-tooltip').forEach(t => t.classList.remove('show-sub'));
+        }
+    });
+</script>
+</body>
+</html>
